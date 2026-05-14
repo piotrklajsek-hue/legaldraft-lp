@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>LegalDraft AI — Wrzuć umowę. Wyłapiemy haczyki. Zanim podpiszesz.</title>
+<meta name="description" content="Generator i analizator umów dla polskich freelancerów (JDG) i MSP. Klauzule abuzywne, brakujące postanowienia, ukryte terminy — w 30 sekund. Bez kancelarii." />
+<meta name="theme-color" content="#ffffff" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            DEFAULT: '#2563eb',  // blue-600 — CTA / primary
+            500: '#3b82f6',
+            600: '#2563eb',
+            700: '#1d4ed8',
+            50: '#eff6ff'
+          }
+        },
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular']
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    width: 100%;
+  }
+  body {
+    background: #ffffff;
+    color: #0f172a;
+    font-feature-settings: "ss01","cv11";
+    width: 100%;
+  }
+  .dotgrid {
+    background-image: radial-gradient(rgba(15,23,42,0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .brand-grad-soft {
+    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+  }
+  .brand-italic {
+    color: #2563eb;
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .num-italic {
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-weight: 700;
+    color: #2563eb;
+    letter-spacing: -0.04em;
+  }
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] .faq-icon { transform: rotate(45deg); }
+  .faq-icon { transition: transform .25s ease; }
+  details .faq-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+  details .faq-body > div { overflow: hidden; }
+  details[open] .faq-body { grid-template-rows: 1fr; }
+  .blur-finding { filter: blur(2.5px); opacity: .4; pointer-events: none; user-select: none; }
+  #hero-phrase { transition: opacity .4s ease; }
+  .hero-loader { display: inline-block; vertical-align: middle; margin-left: 10px; overflow: visible; }
+  #hero-loader-fill {
+    stroke-dasharray: 56.55; /* 2π×9 */
+    stroke-dashoffset: 56.55;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+  }
+  #hero-loader-fill.running {
+    animation: hero-load var(--loader-dur, 3s) linear forwards;
+  }
+  @keyframes hero-load { to { stroke-dashoffset: 0; } }
+  /* Testimonials marquee */
+  .marquee-track { display: flex; width: max-content; animation: marquee-ltr 40s linear infinite; }
+  .marquee-track:hover { animation-play-state: paused; }
+  @keyframes marquee-ltr { from { transform: translateX(-50%); } to { transform: translateX(0%); } }
+  /* Carousel — all slides share the same grid cell so the container
+     is sized by the tallest slide and never jumps when switching. */
+  #findings-carousel { display: grid; }
+  .finding-slide {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .35s ease, transform .35s ease;
+    pointer-events: none;
+  }
+  .finding-slide.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .finding-slide.blur-finding.active { opacity: .4; }
+  .dropzone-active { background: #eff6ff !important; border-color: #2563eb !important; }
+  .pro-card {
+    box-shadow:
+      0 0 0 2px #2563eb,
+      0 30px 60px -25px rgba(37,99,235,0.35),
+      0 0 60px -10px rgba(37,99,235,0.18);
+  }
+  .stamp { transform: rotate(-15deg); border: 1.5px solid rgba(37,99,235,0.55); }
+  .stamp svg { width: 100%; height: 100%; }
+  .accent-divider {
+    width: 64px; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, #2563eb, rgba(37,99,235,0.2));
+  }
+  .hero-h1 { text-wrap: balance; }
+  .objections-bg {
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  }
+  .final-cta-bg {
+    background:
+      radial-gradient(60% 50% at 80% 0%, rgba(37,99,235,0.08), transparent 60%),
+      radial-gradient(60% 60% at 0% 100%, rgba(37,99,235,0.06), transparent 60%),
+      #f8fafc;
+  }
+  .gold-dot { color: #2563eb; }
+  /* table-style separators in footer trust strip */
+  .trust-sep + .trust-sep::before {
+    content: ""; display: inline-block; width: 4px; height: 4px;
+    border-radius: 9999px; background: #cbd5e1; margin: 0 12px;
+    transform: translateY(-1px);
+  }
+</style>
+</head>
+<body class="font-sans antialiased min-h-screen text-slate-900">
+
+<!-- ========== NAV (sticky) ========== -->
+<header class="sticky top-0 z-40 backdrop-blur-md bg-white/80 border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <a href="#" class="flex items-center gap-2.5 text-slate-900 font-semibold tracking-tight">
+      <span class="inline-flex items-center justify-center h-7 w-7 rounded-md bg-brand-600 text-white text-[13px] font-bold shadow-sm">L</span>
+      LegalDraft <span class="text-brand-600">AI</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-8 text-sm text-slate-600">
+      <a href="#how" class="hover:text-slate-900 transition">Jak to działa</a>
+      <a href="#use-cases" class="hover:text-slate-900 transition">Zastosowania</a>
+      <a href="#pricing" class="hover:text-slate-900 transition">Cennik</a>
+      <a href="#faq" class="hover:text-slate-900 transition">FAQ</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <a href="login.html" class="hidden sm:inline text-sm text-slate-600 hover:text-slate-900 transition">Zaloguj</a>
+      <a href="register.html" class="text-sm bg-brand-600 text-white font-medium px-4 py-2 rounded-md hover:bg-brand-700 transition shadow-sm">Załóż konto</a>
+    </div>
+  </div>
+</header>
+
+<!-- ========== HERO ========== -->
+<section class="relative overflow-hidden">
+  <div class="absolute inset-0 dotgrid opacity-60 pointer-events-none"></div>
+  <div class="max-w-7xl mx-auto px-6 pt-20 pb-24 lg:pt-28 lg:pb-32 relative">
+    <div class="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+
+      <!-- LEFT: copy -->
+      <div class="lg:col-span-7">
+        <h1 class="hero-h1 text-[32px] sm:text-[48px] lg:text-[60px] font-bold tracking-[-0.035em] leading-[1.05] text-slate-900">
+          Twój asystent AI do<br>
+          <span class="text-brand-600" id="hero-phrase">tworzenia umów</span><svg class="hero-loader" width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="none" stroke="#e2e8f0" stroke-width="2.5"/><circle id="hero-loader-fill" cx="11" cy="11" r="9" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </h1>
+        <p class="mt-7 text-lg lg:text-xl text-slate-600 max-w-xl leading-relaxed">
+          Rozmawiasz, asystent buduje umowę i sprawdza ją z polskim prawem. Pilnuje terminów i przeprowadza klienta przez nanoszenie uwag.
+        </p>
+
+        <div class="mt-10 flex flex-col sm:flex-row gap-3">
+          <a href="register.html" class="inline-flex items-center justify-center gap-2 bg-brand-600 text-white font-medium px-6 py-3.5 rounded-md hover:bg-brand-700 transition shadow-sm">
+            Zacznij za darmo
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a href="#how" class="inline-flex items-center justify-center gap-2 border border-slate-300 hover:border-slate-400 hover:bg-slate-50 text-slate-900 px-6 py-3.5 rounded-md transition">
+            Jak to działa
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+          </a>
+        </div>
+
+        <div class="mt-4 flex items-center gap-2 text-[13px] text-slate-600">
+          <span class="text-yellow-400 tracking-tight">★★★★★</span>
+          <span class="font-semibold text-slate-900">4,9 / 5</span>
+          <span>według klientów korzystających obecnie</span>
+        </div>
+
+        <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
+          <span class="inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Bez karty</span>
+          <span class="inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Pierwsze umowy gratis</span>
+          <span class="inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Szyfrowanie end-to-end</span>
+          <span class="inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Serwery EU</span>
+        </div>
+
+        <div class="mt-8 pt-5 border-t border-slate-200 text-xs text-slate-500 max-w-xl">
+          Dla porównania: radca prawny ≈ 400–600 zł / h <span class="mx-2 text-slate-300">·</span> LegalDraft od 0 zł
+        </div>
+      </div>
+
+      <!-- RIGHT: analyzer mockup -->
+      <div class="lg:col-span-5">
+        <div id="analyzer" class="relative rounded-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,23,42,0.18),0_8px_24px_-12px_rgba(15,23,42,0.10)]">
+          <!-- dropzone -->
+          <div class="p-5">
+            <div id="dropzone" class="border-2 border-dashed border-slate-300 rounded-2xl px-6 py-8 text-center transition cursor-pointer bg-slate-50/60 hover:border-brand-600 hover:bg-brand-50">
+              <!-- folder icon -->
+              <div class="mx-auto mb-4 w-14 h-14 relative">
+                <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- folder back -->
+                  <rect x="4" y="18" width="48" height="32" rx="5" fill="#c7d2fe"/>
+                  <!-- folder tab -->
+                  <path d="M4 18h18l4-6h26v6H4z" fill="#818cf8"/>
+                  <!-- folder front -->
+                  <rect x="4" y="22" width="48" height="28" rx="5" fill="#4f46e5"/>
+                  <!-- folder opening highlight -->
+                  <rect x="4" y="22" width="48" height="8" rx="5" fill="#6366f1"/>
+                  <!-- paper inside -->
+                  <rect x="14" y="28" width="28" height="4" rx="2" fill="white" opacity="0.3"/>
+                </svg>
+              </div>
+
+              <p class="text-sm font-semibold text-slate-700 leading-snug">Przeciągnij umowę PDF lub DOCX</p>
+              <p class="text-xs text-slate-500 mt-1">Przeanalizujemy ją w 30 sekund</p>
+
+              <!-- OR divider -->
+              <div class="flex items-center gap-3 my-4">
+                <div class="flex-1 h-px bg-slate-200"></div>
+                <span class="text-[11px] uppercase tracking-widest text-slate-400 font-medium">lub</span>
+                <div class="flex-1 h-px bg-slate-200"></div>
+              </div>
+
+              <a href="analyze.html" class="inline-block bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition shadow-sm">
+                Przetestuj
+              </a>
+            </div>
+          </div>
+
+          <!-- example findings -->
+          <div class="px-5 pb-5">
+            <div class="mb-3">
+              <span class="text-[11px] uppercase tracking-[0.16em] text-slate-500">Przykładowy wynik analizy</span>
+            </div>
+
+            <!-- carousel -->
+            <div id="findings-carousel" class="relative">
+              <!-- slide 1 -->
+              <div class="finding-slide active rounded-lg border border-slate-200 bg-white px-3.5 py-3">
+                <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                  <span class="text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-red-50 text-red-700 border border-red-200">RYZYKO</span>
+                  <span class="text-xs font-mono text-slate-500">§7 ust. 2</span>
+                  <span class="text-xs text-slate-500">— klauzula abuzywna</span>
+                </div>
+                <p class="text-[13px] text-slate-700 leading-snug">Jednostronne prawo zmiany wynagrodzenia bez powiadomienia. Niedozwolone wg <span class="text-brand-600 font-medium">art. 385¹ KC</span>.</p>
+              </div>
+              <!-- slide 2 -->
+              <div class="finding-slide rounded-lg border border-slate-200 bg-white px-3.5 py-3">
+                <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                  <span class="text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200">TERMIN</span>
+                  <span class="text-xs text-slate-500">Płatność 30 dni od FV</span>
+                </div>
+                <p class="text-[13px] text-slate-700 leading-snug">Przekracza ustawowe 14 dni dla B2B. <span class="text-slate-500">Art. 7 ust. 2 ustawy o przeciwdziałaniu nadmiernym opóźnieniom.</span></p>
+              </div>
+              <!-- slide 3 -->
+              <div class="finding-slide rounded-lg border border-slate-200 bg-white px-3.5 py-3">
+                <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                  <span class="text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">BRAK</span>
+                  <span class="text-xs text-slate-500">Klauzula o sile wyższej</span>
+                </div>
+                <p class="text-[13px] text-slate-700 leading-snug">Rekomendowana wg orzecznictwa SN — chroni przed odpowiedzialnością w razie pandemii, wojny, blackoutu.</p>
+              </div>
+            </div>
+
+            <!-- dot indicators -->
+            <div class="mt-3 flex items-center justify-center gap-1.5" id="findings-dots">
+              <button class="h-1.5 w-4 rounded-full bg-brand-600 transition-all" data-idx="0"></button>
+              <button class="h-1.5 w-1.5 rounded-full bg-slate-300 transition-all" data-idx="1"></button>
+              <button class="h-1.5 w-1.5 rounded-full bg-slate-300 transition-all" data-idx="2"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ========== HOW IT WORKS ========== -->
+<section id="how" class="py-24 lg:py-32 relative">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="max-w-3xl">
+      <span class="text-xs uppercase tracking-[0.2em] text-brand-600 font-medium">Jak to działa</span>
+      <h2 class="mt-4 text-[28px] lg:text-[40px] font-bold tracking-tight text-slate-900 leading-[1.15]">
+        Od pomysłu do podpisanej umowy.<br>I wszystko po drodze.
+      </h2>
+      <p class="mt-5 text-lg text-slate-600 leading-relaxed">
+        Bez znajomości prawa, bez dwóch godzin czytania. Asystent zna polskie przepisy — Ty rozmawiasz, klient podpisuje, terminy pilnują się same.
+      </p>
+    </div>
+
+    <div class="mt-16 grid md:grid-cols-3 gap-6 lg:gap-8">
+      <!-- 01 AI rozmawia -->
+      <div class="relative rounded-2xl border border-slate-200 bg-white p-7 shadow-sm flex flex-col">
+        <div class="h-10 w-10 rounded-xl bg-brand-50 grid place-items-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>
+        </div>
+        <h3 class="text-xl font-semibold text-slate-900 tracking-tight mb-2">AI pyta, Ty odpowiadasz</h3>
+        <p class="text-slate-600 leading-relaxed text-[14px] mb-5">
+          Nie wypełniasz formularzy — rozmawiasz. AI zadaje pytania po polsku, samo rozumie Twój kontekst i buduje umowę krok po kroku. Gdy czegoś brakuje, samo to zgłasza i proponuje uzupełnienie.
+        </p>
+        <!-- mock chat -->
+        <div class="mt-auto rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2.5 text-[12px]">
+          <div class="flex items-start gap-2">
+            <div class="h-6 w-6 rounded-full bg-brand-600 grid place-items-center shrink-0 mt-0.5">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8" stroke="white" stroke-width="2" fill="none"/></svg>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl rounded-tl-sm px-3 py-2 text-slate-700 leading-snug">Czy umowa dotyczy jednorazowego projektu, czy stałej współpracy?</div>
+          </div>
+          <div class="flex items-start gap-2 flex-row-reverse">
+            <div class="h-6 w-6 rounded-full bg-slate-200 grid place-items-center shrink-0 mt-0.5 text-[10px] font-bold text-slate-600">TY</div>
+            <div class="bg-brand-600 rounded-xl rounded-tr-sm px-3 py-2 text-white leading-snug">Stała współpraca, rozliczamy się miesięcznie.</div>
+          </div>
+          <div class="flex items-start gap-2">
+            <div class="h-6 w-6 rounded-full bg-brand-600 grid place-items-center shrink-0 mt-0.5">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8" stroke="white" stroke-width="2" fill="none"/></svg>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl rounded-tl-sm px-3 py-2 text-slate-700 leading-snug">Uzupełniam §5 o klauzulę rozliczeniową. Brakuje jeszcze okresu wypowiedzenia — proponuję 30 dni. Dodać?</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02 Śledzenie -->
+      <div class="relative rounded-2xl border border-slate-200 bg-white p-7 shadow-sm flex flex-col">
+        <div class="h-10 w-10 rounded-xl bg-brand-50 grid place-items-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <h3 class="text-xl font-semibold text-slate-900 tracking-tight mb-2">Wysyłasz i widzisz wszystko na żywo</h3>
+        <p class="text-slate-600 leading-relaxed text-[14px] mb-5">
+          Klient dostaje swój link. Ty widzisz w czasie rzeczywistym: czy otworzył, co skomentował, na jakim etapie jest podpis. Koniec z pytaniem „czy dostałeś maila?".
+        </p>
+        <!-- mock status -->
+        <div class="mt-auto rounded-xl border border-slate-200 bg-slate-50 overflow-hidden text-[12px]">
+          <div class="px-3 py-2 bg-white border-b border-slate-200 font-medium text-slate-700 text-[11px] uppercase tracking-wider">Umowa B2B · Acme Sp. z o.o.</div>
+          <div class="divide-y divide-slate-100">
+            <div class="flex items-center gap-2.5 px-3 py-2.5">
+              <div class="h-2 w-2 rounded-full bg-emerald-500 shrink-0"></div>
+              <span class="text-slate-700 flex-1">Wysłano klientowi</span>
+              <span class="text-slate-400">wczoraj 14:32</span>
+            </div>
+            <div class="flex items-center gap-2.5 px-3 py-2.5">
+              <div class="h-2 w-2 rounded-full bg-emerald-500 shrink-0"></div>
+              <span class="text-slate-700 flex-1">Klient otworzył dokument</span>
+              <span class="text-slate-400">dziś 09:11</span>
+            </div>
+            <div class="flex items-center gap-2.5 px-3 py-2.5">
+              <div class="h-2 w-2 rounded-full bg-amber-400 shrink-0"></div>
+              <span class="text-slate-700 flex-1">Klient dodał komentarz</span>
+              <span class="text-amber-600 font-medium">odpowiedź oczekuje</span>
+            </div>
+            <div class="flex items-center gap-2.5 px-3 py-2.5">
+              <div class="h-2 w-2 rounded-full bg-slate-300 shrink-0"></div>
+              <span class="text-slate-400 flex-1">Podpis klienta</span>
+              <span class="text-slate-400">oczekuje</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 Powiadomienia -->
+      <div class="relative rounded-2xl border border-slate-200 bg-white p-7 shadow-sm flex flex-col">
+        <div class="h-10 w-10 rounded-xl bg-brand-50 grid place-items-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <h3 class="text-xl font-semibold text-slate-900 tracking-tight mb-2">Terminy pilnują się same</h3>
+        <p class="text-slate-600 leading-relaxed text-[14px] mb-5">
+          System wykrywa wszystkie kluczowe daty z treści umowy — koniec NDA, termin płatności, okres wypowiedzenia. Ty i klient dostajecie przypomnienie z wyprzedzeniem, zanim cokolwiek wygaśnie.
+        </p>
+        <!-- mock notifications -->
+        <div class="mt-auto space-y-2 text-[12px]">
+          <div class="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5">
+            <svg class="shrink-0 mt-0.5" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <div>
+              <div class="font-semibold text-red-800">Umowa z Acme wygasa za 7 dni</div>
+              <div class="text-red-600 mt-0.5">Przedłuż lub wyślij nową wersję klientowi.</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5">
+            <svg class="shrink-0 mt-0.5" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <div>
+              <div class="font-semibold text-amber-800">Termin płatności: 30.06</div>
+              <div class="text-amber-700 mt-0.5">Faktura za czerwiec — zostało 12 dni.</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+            <svg class="shrink-0 mt-0.5" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <div>
+              <div class="font-semibold text-slate-700">NDA z Beta Corp — za 2 miesiące</div>
+              <div class="text-slate-500 mt-0.5">Wygasa 31.08. Klient już powiadomiony.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 Negocjacja -->
+      <div class="relative rounded-2xl border border-slate-200 bg-white p-7 shadow-sm flex flex-col">
+        <div class="h-10 w-10 rounded-xl bg-brand-50 grid place-items-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+        </div>
+        <h3 class="text-xl font-semibold text-slate-900 tracking-tight mb-2">Negocjujesz zmiany inline</h3>
+        <p class="text-slate-600 leading-relaxed text-[14px] mb-5">
+          Klient zaznacza fragment, dodaje komentarz albo proponuje konkretną zmianę. Ty akceptujesz lub odrzucasz jednym kliknięciem — wersja aktualizuje się automatycznie.
+        </p>
+        <!-- mock negotiation -->
+        <div class="mt-auto rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2.5 text-[12px]">
+          <div class="flex items-start gap-2">
+            <div class="h-6 w-6 shrink-0 rounded-full bg-sky-100 border border-sky-200 grid place-items-center text-[9px] font-semibold text-sky-700 mt-0.5">KO</div>
+            <div class="bg-white border border-slate-200 rounded-xl rounded-tl-sm px-3 py-2 text-slate-700 leading-snug">Czy możemy zmienić termin z <span class="bg-amber-100 text-amber-800 px-1 rounded">30 dni</span> na 14?</div>
+          </div>
+          <div class="flex items-start gap-2 flex-row-reverse">
+            <div class="h-6 w-6 shrink-0 rounded-full bg-brand-50 border border-brand-600/30 grid place-items-center text-[9px] font-semibold text-brand-600 mt-0.5">JA</div>
+            <div class="flex flex-col gap-1">
+              <span class="text-[9px] text-emerald-600 font-medium text-right">zaakceptowano</span>
+              <div class="bg-brand-600 rounded-xl rounded-tr-sm px-3 py-2 text-white leading-snug">Zmienione na 14 dni. Wersja 1.2 zapisana.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 05 Onboarding pakietem -->
+      <div class="relative rounded-2xl border border-slate-200 bg-white p-7 shadow-sm flex flex-col">
+        <div class="h-10 w-10 rounded-xl bg-brand-50 grid place-items-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>
+        </div>
+        <h3 class="text-xl font-semibold text-slate-900 tracking-tight mb-2">Wdrażasz klienta jednym pakietem</h3>
+        <p class="text-slate-600 leading-relaxed text-[14px] mb-5">
+          NDA, B2B i RODO w jednym linku — klient klika raz i podpisuje wszystko. Projekt startuje w 15 minut zamiast dwóch godzin.
+        </p>
+        <!-- mock bundle -->
+        <div class="mt-auto rounded-xl border border-slate-200 bg-white overflow-hidden text-[12px]">
+          <div class="bg-brand-600 px-3 py-2 flex items-center justify-between">
+            <span class="text-white text-[11px] font-semibold">Pakiet · Acme Sp. z o.o.</span>
+            <span class="text-white/60 text-[10px]">3 dok.</span>
+          </div>
+          <div class="divide-y divide-slate-100">
+            <div class="flex items-center gap-2 px-3 py-2">
+              <div class="h-6 w-6 rounded-md bg-violet-50 border border-violet-100 grid place-items-center shrink-0">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              </div>
+              <span class="text-[11px] text-slate-800 flex-1">NDA</span>
+              <span class="text-[9px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full">✓ podpisane</span>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-2">
+              <div class="h-6 w-6 rounded-md bg-sky-50 border border-sky-100 grid place-items-center shrink-0">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#0369a1" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              </div>
+              <span class="text-[11px] text-slate-800 flex-1">Umowa B2B — Apollo</span>
+              <span class="text-[9px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full">✓ podpisane</span>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-2">
+              <div class="h-6 w-6 rounded-md bg-rose-50 border border-rose-100 grid place-items-center shrink-0">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#be123c" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              </div>
+              <span class="text-[11px] text-slate-800 flex-1">Załącznik RODO</span>
+              <span class="text-[9px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full">✓ podpisane</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 06 White-label -->
+      <div class="relative rounded-2xl border border-slate-200 bg-white p-7 shadow-sm flex flex-col">
+        <div class="h-10 w-10 rounded-xl bg-brand-50 grid place-items-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8"><circle cx="13.5" cy="6.5" r=".5" fill="#2563eb"/><circle cx="17.5" cy="10.5" r=".5" fill="#2563eb"/><circle cx="8.5" cy="7.5" r=".5" fill="#2563eb"/><circle cx="6.5" cy="12.5" r=".5" fill="#2563eb"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"/></svg>
+        </div>
+        <h3 class="text-xl font-semibold text-slate-900 tracking-tight mb-2">Działasz pod własną marką</h3>
+        <p class="text-slate-600 leading-relaxed text-[14px] mb-5">
+          Logo, kolory, stopka PDF — klient widzi Twoją firmę, nie nas. Dla agencji i kancelarii, które dbają o wizerunek.
+        </p>
+        <!-- mock branded PDF -->
+        <div class="mt-auto rounded-xl border border-slate-200 bg-white overflow-hidden text-[12px]">
+          <div class="bg-gradient-to-r from-purple-600 to-pink-500 px-3 py-2.5 flex items-center gap-2">
+            <div class="h-4 w-4 rounded-sm bg-white/90"></div>
+            <span class="text-[11px] text-white font-semibold tracking-wide">Kancelaria Kowalski & Wspólnicy</span>
+          </div>
+          <div class="px-4 py-3 space-y-2">
+            <div class="text-[11px] font-semibold text-slate-900">Umowa o świadczenie usług</div>
+            <div class="text-[9px] text-slate-500">Beta Corp Sp. z o.o.</div>
+            <div class="space-y-1 pt-1">
+              <div class="h-1 rounded-full bg-slate-100 w-full"></div>
+              <div class="h-1 rounded-full bg-slate-100 w-4/5"></div>
+              <div class="h-1 rounded-full bg-slate-100 w-full"></div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <span class="text-[10px] text-slate-400">Powered by LegalDraft</span>
+              <span class="text-[10px] font-semibold text-purple-600">Podpisz →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ========== FEATURES ========== -->
+<section class="py-24 lg:py-32 bg-white">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center max-w-2xl mx-auto mb-14">
+      <h2 class="text-[28px] lg:text-[40px] font-bold tracking-tight text-slate-900 leading-[1.15]">Wszystko czego potrzebujesz</h2>
+      <p class="mt-4 text-slate-500 text-base">Narzędzie dla freelancerów i małych firm, które chcą bezpiecznych umów bez kosztów kancelarii.</p>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="h-10 w-10 rounded-xl bg-brand-50 grid place-items-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+        </div>
+        <div class="font-semibold text-slate-900 mb-1.5">27 wzorów umów PL</div>
+        <p class="text-slate-500 text-sm leading-relaxed">NDA, B2B IT, dzieło, zlecenie, najem, licencja, RODO, regulamin i więcej. Każdy zgodny z KC i polskim prawem.</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="h-10 w-10 rounded-xl bg-brand-50 grid place-items-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35M11 8v3l2 2"/></svg>
+        </div>
+        <div class="font-semibold text-slate-900 mb-1.5">Analiza umowy klienta</div>
+        <p class="text-slate-500 text-sm leading-relaxed">Wrzucasz PDF lub DOCX — dostajesz listę ryzyk, klauzul abuzywnych i brakujących postanowień. Każde z przepisem.</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="h-10 w-10 rounded-xl bg-brand-50 grid place-items-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div class="font-semibold text-slate-900 mb-1.5">Generowanie w 30 sekund</div>
+        <p class="text-slate-500 text-sm leading-relaxed">Rozmawiasz z asystentem, AI buduje umowę. Eksport do PDF i DOCX. Bez prawnika, bez czekania.</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="h-10 w-10 rounded-xl bg-brand-50 grid place-items-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="font-semibold text-slate-900 mb-1.5">Negocjacje inline</div>
+        <p class="text-slate-500 text-sm leading-relaxed">Klient komentuje i proponuje zmiany bezpośrednio w dokumencie. Ty akceptujesz lub odrzucasz. Zero maili z załącznikami.</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="h-10 w-10 rounded-xl bg-brand-50 grid place-items-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <div class="font-semibold text-slate-900 mb-1.5">Terminy i powiadomienia</div>
+        <p class="text-slate-500 text-sm leading-relaxed">System wykrywa daty z treści umowy i wysyła przypomnienia do Ciebie i klienta, zanim cokolwiek wygaśnie.</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="h-10 w-10 rounded-xl bg-brand-50 grid place-items-center mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </div>
+        <div class="font-semibold text-slate-900 mb-1.5">Wersjonowanie i historia zmian</div>
+        <p class="text-slate-500 text-sm leading-relaxed">Każda edycja zapisana z datą i autorem. Przywróć dowolną wersję, porównaj zmiany, eksportuj z metadanymi do PDF lub DOCX.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+
+<!-- ========== TESTIMONIALS ========== -->
+<section class="py-24 lg:py-32 bg-white overflow-hidden">
+  <div class="max-w-7xl mx-auto px-6 mb-12 text-center">
+    <span class="text-xs uppercase tracking-[0.2em] text-brand-600 font-medium">Opinie użytkowników</span>
+    <h2 class="mt-4 text-[28px] lg:text-[40px] font-bold tracking-tight text-slate-900 leading-[1.15]">
+      LegalDraft otrzymał <span class="text-yellow-500">★ 4.9/5</span> w pilotażu beta
+    </h2>
+    <p class="mt-4 text-slate-500 text-base">Co mówią pierwsi użytkownicy po tygodniach testów</p>
+
+    <div class="mt-10 max-w-3xl mx-auto text-center">
+      <blockquote class="text-[20px] lg:text-[24px] italic text-slate-900 leading-snug font-light tracking-[-0.01em]">
+        Dokumenty dla nowego klienta składamy w 15 minut zamiast 2 godzin. Widzimy każdy krok — kto co zmienił i kiedy. Uwagi do umowy nanosimy głosem, bez przepisywania. Mamy pełną kontrolę nad procesem, a klient czuje to samo.
+      </blockquote>
+      <div class="mt-8 flex items-center justify-center gap-3">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRgsxf5OkYgRdS4WajGvI-0odKNx6BO3zVaqw&s" alt="NANEI" class="h-11 w-11 rounded-full object-cover border border-slate-200">
+        <div class="text-left">
+          <div class="text-slate-900 font-medium">Piotr Klajsek</div>
+          <div class="text-sm text-slate-500">CEO, NANEI Sp. z o.o. <span class="text-slate-300 mx-1">·</span> agencja interaktywna</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- marquee — two identical sets for seamless loop -->
+  <div class="marquee-track gap-4 px-4">
+    <!-- set A -->
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-violet-100 grid place-items-center text-xs font-bold text-violet-700 shrink-0">MK</div>
+        <div><div class="text-sm font-semibold text-slate-900">Maciej K.</div><div class="text-[11px] text-slate-400">Freelancer IT</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">Znalazł klauzulę o jednostronnej zmianie wynagrodzenia, którą przeoczyłem przy pierwszym czytaniu. Zaoszczędził mi sporej sumy i nerwów.</p>
+    </div>
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-emerald-100 grid place-items-center text-xs font-bold text-emerald-700 shrink-0">AW</div>
+        <div><div class="text-sm font-semibold text-slate-900">Ania W.</div><div class="text-[11px] text-slate-400">UX Designer</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">Nie muszę już dzwonić do znajomego prawnika z każdą nową umową. LegalDraft analizuje w 30 sekund i od razu podaje artykuły KC. Ogromna oszczędność czasu.</p>
+    </div>
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-sky-100 grid place-items-center text-xs font-bold text-sky-700 shrink-0">PS</div>
+        <div><div class="text-sm font-semibold text-slate-900">Piotr S.</div><div class="text-[11px] text-slate-400">Właściciel agencji</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">Onboarding klientów skrócił się z 2 godzin do 15 minut. Bundle NDA + B2B + RODO, klient klika raz — i możemy zaczynać projekt.</p>
+    </div>
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-rose-100 grid place-items-center text-xs font-bold text-rose-700 shrink-0">KN</div>
+        <div><div class="text-sm font-semibold text-slate-900">Kasia N.</div><div class="text-[11px] text-slate-400">Grafik freelancer</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">Jako grafik dostawałam umowy z karą 50% za dzień opóźnienia. LegalDraft od razu wyłapuje i tłumaczy, dlaczego to nieproporcjonalne.</p>
+    </div>
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-amber-100 grid place-items-center text-xs font-bold text-amber-700 shrink-0">TB</div>
+        <div><div class="text-sm font-semibold text-slate-900">Tomek B.</div><div class="text-[11px] text-slate-400">Konsultant B2B</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">Termin płatności 60 dni — niezgodny z ustawą o zatorach płatniczych. Bez LegalDraft bym to podpisał. Wynegocjowałem 14 dni.</p>
+    </div>
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-teal-100 grid place-items-center text-xs font-bold text-teal-700 shrink-0">MR</div>
+        <div><div class="text-sm font-semibold text-slate-900">Marta R.</div><div class="text-[11px] text-slate-400">Copywriter</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">Każde ryzyko jest zlinkowane do konkretnego artykułu KC — mogę to pokazać klientowi zamiast mówić „bo AI tak powiedziało".</p>
+    </div>
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-indigo-100 grid place-items-center text-xs font-bold text-indigo-700 shrink-0">JL</div>
+        <div><div class="text-sm font-semibold text-slate-900">Jakub L.</div><div class="text-[11px] text-slate-400">Kancelaria prawna</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">White-label na naszym brandzie robi robotę. Klienci widzą nasze logo — a jakość analizy jest na poziomie juniorskiego prawnika.</p>
+    </div>
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-pink-100 grid place-items-center text-xs font-bold text-pink-700 shrink-0">EZ</div>
+        <div><div class="text-sm font-semibold text-slate-900">Ela Z.</div><div class="text-[11px] text-slate-400">E-commerce</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">Wreszcie narzędzie pod polskie realia. Wzory znają KC, RODO i orzecznictwo SN — nie tłumaczone z angielskiego. To robi ogromną różnicę.</p>
+    </div>
+    <!-- set B (duplicate for seamless loop) -->
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-violet-100 grid place-items-center text-xs font-bold text-violet-700 shrink-0">MK</div>
+        <div><div class="text-sm font-semibold text-slate-900">Maciej K.</div><div class="text-[11px] text-slate-400">Freelancer IT</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">Znalazł klauzulę o jednostronnej zmianie wynagrodzenia, którą przeoczyłem przy pierwszym czytaniu. Zaoszczędził mi sporej sumy i nerwów.</p>
+    </div>
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-emerald-100 grid place-items-center text-xs font-bold text-emerald-700 shrink-0">AW</div>
+        <div><div class="text-sm font-semibold text-slate-900">Ania W.</div><div class="text-[11px] text-slate-400">UX Designer</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">Nie muszę już dzwonić do znajomego prawnika z każdą nową umową. LegalDraft analizuje w 30 sekund i od razu podaje artykuły KC. Ogromna oszczędność czasu.</p>
+    </div>
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-sky-100 grid place-items-center text-xs font-bold text-sky-700 shrink-0">PS</div>
+        <div><div class="text-sm font-semibold text-slate-900">Piotr S.</div><div class="text-[11px] text-slate-400">Właściciel agencji</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">Onboarding klientów skrócił się z 2 godzin do 15 minut. Bundle NDA + B2B + RODO, klient klika raz — i możemy zaczynać projekt.</p>
+    </div>
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-rose-100 grid place-items-center text-xs font-bold text-rose-700 shrink-0">KN</div>
+        <div><div class="text-sm font-semibold text-slate-900">Kasia N.</div><div class="text-[11px] text-slate-400">Grafik freelancer</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">Jako grafik dostawałam umowy z karą 50% za dzień opóźnienia. LegalDraft od razu wyłapuje i tłumaczy, dlaczego to nieproporcjonalne.</p>
+    </div>
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-amber-100 grid place-items-center text-xs font-bold text-amber-700 shrink-0">TB</div>
+        <div><div class="text-sm font-semibold text-slate-900">Tomek B.</div><div class="text-[11px] text-slate-400">Konsultant B2B</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">Termin płatności 60 dni — niezgodny z ustawą o zatorach płatniczych. Bez LegalDraft bym to podpisał. Wynegocjowałem 14 dni.</p>
+    </div>
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-teal-100 grid place-items-center text-xs font-bold text-teal-700 shrink-0">MR</div>
+        <div><div class="text-sm font-semibold text-slate-900">Marta R.</div><div class="text-[11px] text-slate-400">Copywriter</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">Każde ryzyko jest zlinkowane do konkretnego artykułu KC — mogę to pokazać klientowi zamiast mówić „bo AI tak powiedziało".</p>
+    </div>
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-indigo-100 grid place-items-center text-xs font-bold text-indigo-700 shrink-0">JL</div>
+        <div><div class="text-sm font-semibold text-slate-900">Jakub L.</div><div class="text-[11px] text-slate-400">Kancelaria prawna</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">White-label na naszym brandzie robi robotę. Klienci widzą nasze logo — a jakość analizy jest na poziomie juniorskiego prawnika.</p>
+    </div>
+    <div class="w-72 shrink-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-full bg-pink-100 grid place-items-center text-xs font-bold text-pink-700 shrink-0">EZ</div>
+        <div><div class="text-sm font-semibold text-slate-900">Ela Z.</div><div class="text-[11px] text-slate-400">E-commerce</div></div>
+      </div>
+      <div class="text-yellow-400 text-sm tracking-tight">★★★★★</div>
+      <p class="text-slate-600 text-[13px] leading-relaxed">Wreszcie narzędzie pod polskie realia. Wzory znają KC, RODO i orzecznictwo SN — nie tłumaczone z angielskiego. To robi ogromną różnicę.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SECURITY ========== -->
+<section class="py-24 lg:py-32 bg-slate-50/60">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid lg:grid-cols-2 gap-16 items-start">
+      <div>
+        <span class="text-xs uppercase tracking-[0.2em] text-brand-600 font-medium">Infrastruktura</span>
+        <h2 class="mt-4 text-[28px] lg:text-[40px] font-bold tracking-tight text-slate-900 leading-[1.15]">
+          Zbudowane na standardzie,<br>który chroni dane milionów firm
+        </h2>
+        <p class="mt-5 text-slate-600 leading-relaxed text-[15px] max-w-md">
+          Dane prawne są wrażliwe — dlatego nie robimy kompromisów na poziomie infrastruktury. Poniżej konkretne parametry, nie hasła marketingowe.
+        </p>
+        <div class="mt-8 flex flex-col gap-3">
+          <a href="polityka-prywatnosci.html" class="inline-flex items-center gap-2 text-sm text-brand-600 hover:text-brand-700 font-medium transition">
+            Polityka prywatności
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a href="#" class="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 font-medium transition">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 17v-6M9 14h6"/></svg>
+            Pobierz one-pager techniczny (PDF)
+          </a>
+        </div>
+      </div>
+      <div class="divide-y divide-slate-200">
+        <div class="flex items-start gap-4 py-4">
+          <div class="h-8 w-8 rounded-full bg-brand-50 border border-brand-600/20 grid place-items-center text-xs font-semibold text-brand-600 shrink-0 mt-0.5">1</div>
+          <div>
+            <div class="font-semibold text-slate-900">Szyfrowanie w tranzycie i spoczynku</div>
+            <div class="text-sm text-slate-500 mt-0.5">AES-256-GCM w spoczynku, TLS 1.3 w transporcie. Klucze zarządzane w AWS KMS, region eu-central-1 (Frankfurt).</div>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 py-4">
+          <div class="h-8 w-8 rounded-full bg-brand-50 border border-brand-600/20 grid place-items-center text-xs font-semibold text-brand-600 shrink-0 mt-0.5">2</div>
+          <div>
+            <div class="font-semibold text-slate-900">Izolacja danych każdego klienta</div>
+            <div class="text-sm text-slate-500 mt-0.5">Row-Level Security na poziomie bazy — zapytania SQL jednego konta nie mogą dotknąć wierszy innego, nawet przy błędzie aplikacji.</div>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 py-4">
+          <div class="h-8 w-8 rounded-full bg-brand-50 border border-brand-600/20 grid place-items-center text-xs font-semibold text-brand-600 shrink-0 mt-0.5">3</div>
+          <div>
+            <div class="font-semibold text-slate-900">Kontrola dostępu i dziennik zdarzeń</div>
+            <div class="text-sm text-slate-500 mt-0.5">Role i uprawnienia per dokument. Audit log każdej operacji (odczyt, edycja, eksport) z timestampem i ID użytkownika — niezapisywalny dla admina.</div>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 py-4">
+          <div class="h-8 w-8 rounded-full bg-brand-50 border border-brand-600/20 grid place-items-center text-xs font-semibold text-brand-600 shrink-0 mt-0.5">4</div>
+          <div>
+            <div class="font-semibold text-slate-900">Zero treningu na Twoich dokumentach</div>
+            <div class="text-sm text-slate-500 mt-0.5">Treść umów trafia do modelu Anthropic wyłącznie w ramach Twojego zapytania. Anthropic nie używa danych API do trenowania — potwierdzone umową DPA.</div>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 py-4">
+          <div class="h-8 w-8 rounded-full bg-brand-50 border border-brand-600/20 grid place-items-center text-xs font-semibold text-brand-600 shrink-0 mt-0.5">5</div>
+          <div>
+            <div class="font-semibold text-slate-900">Hosting wyłącznie w EOG</div>
+            <div class="text-sm text-slate-500 mt-0.5">AWS eu-central-1 (Frankfurt). Dane nigdy nie opuszczają Europejskiego Obszaru Gospodarczego. Zgodność z RODO art. 44–49 bez klauzul standardowych.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PRICING ========== -->
+<section id="pricing" class="py-24 lg:py-32 bg-slate-50/40">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center max-w-3xl mx-auto">
+      <span class="text-xs uppercase tracking-[0.2em] text-brand-600 font-medium">Plany subskrypcyjne</span>
+      <h2 class="mt-4 text-[28px] lg:text-[40px] font-bold tracking-tight text-slate-900 leading-[1.15]">
+        Gotowy by rozpocząć?<br>Wybierz plan, który odpowiada Twoim potrzebom
+      </h2>
+      <p class="mt-2 text-sm text-slate-500">
+        Wypróbuj funkcje aplikacji za darmo, karta kredytowa nie jest wymagana
+      </p>
+    </div>
+
+    <div class="mt-16 grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- Darmowy -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col shadow-sm">
+        <div class="text-sm font-semibold text-slate-900">Darmowy</div>
+        <div class="text-xs text-slate-500 mt-1">Na początek</div>
+        <div class="mt-5 flex items-baseline gap-1">
+          <span class="text-4xl font-bold text-slate-900">0</span>
+          <span class="text-slate-500 text-sm">zł / na zawsze</span>
+        </div>
+        <ul class="mt-6 space-y-2.5 text-sm text-slate-700 flex-1">
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>1 dokument miesięcznie</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>1 analiza miesięcznie</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Udostępnianie linkiem</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Historia 1 miesiąc</li>
+        </ul>
+        <a href="register.html" class="mt-7 block text-center border border-slate-300 hover:border-slate-400 hover:bg-slate-50 text-slate-900 rounded-md py-2.5 text-sm font-medium transition">
+          Zacznij za darmo
+        </a>
+      </div>
+
+      <!-- Starter -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col shadow-sm">
+        <div class="text-sm font-semibold text-slate-900">Starter</div>
+        <div class="text-xs text-slate-500 mt-1">Dla freelancerów</div>
+        <div class="mt-5 flex items-baseline gap-1">
+          <span class="text-4xl font-bold text-slate-900">49</span>
+          <span class="text-slate-500 text-sm">zł / mies.</span>
+        </div>
+        <ul class="mt-6 space-y-2.5 text-sm text-slate-700 flex-1">
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>10 dokumentów miesięcznie</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>5 analiz miesięcznie</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Eksport PDF i DOCX</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Hasło i znak wodny</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Przypomnienia w kalendarzu</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Historia 6 miesięcy</li>
+        </ul>
+        <a href="register.html?plan=starter" class="mt-7 block text-center border border-slate-300 hover:border-slate-400 hover:bg-slate-50 text-slate-900 rounded-md py-2.5 text-sm font-medium transition">
+          Wybierz Starter
+        </a>
+      </div>
+
+      <!-- Pro (highlighted) -->
+      <div class="relative rounded-2xl border-2 border-brand-600 bg-white p-6 flex flex-col pro-card transform lg:scale-[1.02]">
+        <span class="absolute -top-3 right-5 inline-flex items-center text-[10px] uppercase tracking-[0.18em] font-bold bg-brand-600 text-white px-2.5 py-1 rounded">Polecany</span>
+        <div class="text-sm font-semibold text-slate-900">Pro</div>
+        <div class="text-xs text-brand-600 mt-1">Dla agencji i freelancerów</div>
+        <div class="mt-5 flex items-baseline gap-1">
+          <span class="text-4xl font-bold text-slate-900">149</span>
+          <span class="text-slate-500 text-sm">zł / mies.</span>
+        </div>
+        <ul class="mt-6 space-y-2.5 text-sm text-slate-700 flex-1">
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Bez limitu dokumentów</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Zaawansowane AI do trudnych umów (5×/mies.)</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Krótkie streszczenie umowy</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Własne logo i kolory</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Szyfrowany sejf (25 MB)</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Pakiety dokumentów</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Historia zmian</li>
+        </ul>
+        <a href="register.html?plan=pro" class="mt-7 block text-center bg-brand-600 hover:bg-brand-700 text-white rounded-md py-2.5 text-sm font-semibold transition shadow-sm">
+          Wybierz Pro
+        </a>
+      </div>
+
+      <!-- Business -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col shadow-sm">
+        <div class="text-sm font-semibold text-slate-900">Business</div>
+        <div class="text-xs text-slate-500 mt-1">Dla kancelarii i zespołów</div>
+        <div class="mt-5 flex items-baseline gap-1">
+          <span class="text-4xl font-bold text-slate-900">399</span>
+          <span class="text-slate-500 text-sm">zł / mies.</span>
+        </div>
+        <ul class="mt-6 space-y-2.5 text-sm text-slate-700 flex-1">
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Wszystko z Pro + praca zespołowa</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Konto zespołowe (3 osoby)</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Zaawansowane AI bez limitu</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Własne wzory dokumentów</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Archiwum 7 lat</li>
+          <li class="flex gap-2"><svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Priorytetowe wsparcie (odpowiedź w 4h)</li>
+        </ul>
+        <a href="register.html?plan=business" class="mt-7 block text-center border border-slate-300 hover:border-slate-400 hover:bg-slate-50 text-slate-900 rounded-md py-2.5 text-sm font-medium transition">
+          Wybierz Business
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-10 text-center">
+      <a href="pricing.html" class="text-sm text-slate-600 hover:text-slate-900 transition inline-flex items-center gap-1.5">
+        Pełne porównanie wszystkich funkcji
+        <span>→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FAQ ========== -->
+<section id="faq" class="py-24 lg:py-32">
+  <div class="max-w-4xl mx-auto px-6">
+    <div class="text-center max-w-2xl mx-auto">
+      <span class="text-xs uppercase tracking-[0.2em] text-brand-600 font-medium">FAQ</span>
+      <h2 class="mt-4 text-[28px] lg:text-[40px] font-bold tracking-tight text-slate-900 leading-[1.15]">
+        Najczęstsze pytania
+      </h2>
+      <p class="mt-5 text-slate-600 leading-relaxed">
+        Czego nie ma tutaj — napisz na <a href="mailto:hello@legaldraft.ai" class="text-brand-600 hover:underline">hello@legaldraft.ai</a>. Odpowiadamy w ten sam dzień.
+      </p>
+    </div>
+
+    <div class="mt-14 divide-y divide-slate-200 border-y border-slate-200" id="faq-list">
+      <details class="group py-5">
+        <summary class="flex items-center justify-between gap-4 text-slate-900 font-medium text-[17px]">
+          Czy umowy generowane przez LegalDraft są zgodne z polskim prawem?
+          <span class="faq-icon text-brand-600 text-xl shrink-0">+</span>
+        </summary>
+        <div class="faq-body"><div class="pt-4 text-slate-600 leading-relaxed text-[15px]">
+          Wszystkie wzory powstały w oparciu o aktualny Kodeks Cywilny, Kodeks Pracy, RODO i ustawy specjalistyczne (m.in. o przeciwdziałaniu nadmiernym opóźnieniom w transakcjach handlowych). Co kwartał audytujemy bazę pod kątem nowelizacji. Każda klauzula linkuje do konkretnego artykułu.
+        </div></div>
+      </details>
+
+      <details class="group py-5">
+        <summary class="flex items-center justify-between gap-4 text-slate-900 font-medium text-[17px]">
+          Co jeśli AI się pomyli — kto odpowiada?
+          <span class="faq-icon text-brand-600 text-xl shrink-0">+</span>
+        </summary>
+        <div class="faq-body"><div class="pt-4 text-slate-600 leading-relaxed text-[15px]">
+          Zgodnie z art. 50 AI Act i naszym regulaminem, LegalDraft nie świadczy pomocy prawnej. Każdy wynik AI to punkt wyjścia, nie ostateczna porada. Każde finding linkujemy do źródła (artykuł KC, orzeczenie SN) — możesz zweryfikować. W skomplikowanych sprawach zawsze rekomendujemy konsultację z radcą prawnym.
+        </div></div>
+      </details>
+
+      <details class="group py-5">
+        <summary class="flex items-center justify-between gap-4 text-slate-900 font-medium text-[17px]">
+          Czy moja umowa jest bezpieczna po wgraniu?
+          <span class="faq-icon text-brand-600 text-xl shrink-0">+</span>
+        </summary>
+        <div class="faq-body"><div class="pt-4 text-slate-600 leading-relaxed text-[15px]">
+          Zależy od trybu użycia. <strong>Bez logowania:</strong> plik trafia do analizatora, wynik widzisz w przeglądarce — plik jest automatycznie kasowany po 24h, nic nie zostaje w bazie. <strong>Po zalogowaniu:</strong> dokument zapisuje się w Twoim Vault i zostaje, dopóki go nie usuniesz. Usunięcie jest trwałe i natychmiastowe — jednym kliknięciem. W logach zostaje tylko ID transakcji potrzebne do faktury; treść dokumentu znika całkowicie. Nikt z zespołu LegalDraft nie ma dostępu do treści Twoich plików — admin widzi wyłącznie metadane (rozmiar, data, status).
+        </div></div>
+      </details>
+
+      <details class="group py-5">
+        <summary class="flex items-center justify-between gap-4 text-slate-900 font-medium text-[17px]">
+          Czym różnicie się od ChatGPT?
+          <span class="faq-icon text-brand-600 text-xl shrink-0">+</span>
+        </summary>
+        <div class="faq-body"><div class="pt-4 text-slate-600 leading-relaxed text-[15px]">
+          Trzema rzeczami. Po pierwsze — wszystkie wzory są napisane pod polskie prawo, nie tłumaczone z anglosaskich. Po drugie — system zna polskie orzecznictwo (klauzule abuzywne z rejestru UOKiK, orzeczenia SN). Po trzecie — to nie chat. To workflow: generowanie → share → komentarze klienta → wersjonowanie → kalendarz terminów → faktura. Wszystko w jednym miejscu.
+        </div></div>
+      </details>
+
+      <details class="group py-5">
+        <summary class="flex items-center justify-between gap-4 text-slate-900 font-medium text-[17px]">
+          Mogę używać własnych wzorów?
+          <span class="faq-icon text-brand-600 text-xl shrink-0">+</span>
+        </summary>
+        <div class="faq-body"><div class="pt-4 text-slate-600 leading-relaxed text-[15px]">
+          Tak — w planie Business. Wgrywasz swoje wzory (DOCX, Markdown), system uczy się Twojego stylu i klauzul. Idealne dla kancelarii, które mają własną bibliotekę dorobioną przez lata.
+        </div></div>
+      </details>
+
+      <details class="group py-5">
+        <summary class="flex items-center justify-between gap-4 text-slate-900 font-medium text-[17px]">
+          Co dostaję w planie darmowym?
+          <span class="faq-icon text-brand-600 text-xl shrink-0">+</span>
+        </summary>
+        <div class="faq-body"><div class="pt-4 text-slate-600 leading-relaxed text-[15px]">
+          1 dokument i 1 analizę miesięcznie, eksport Markdown, public share read-only, historia 1 miesiąc. To wystarczy, żeby przetestować produkt na realnej umowie i podjąć decyzję. Bez karty, bez triala — Free Lite jest forever.
+        </div></div>
+      </details>
+
+      <details class="group py-5">
+        <summary class="flex items-center justify-between gap-4 text-slate-900 font-medium text-[17px]">
+          Faktura VAT czy rachunek?
+          <span class="faq-icon text-brand-600 text-xl shrink-0">+</span>
+        </summary>
+        <div class="faq-body"><div class="pt-4 text-slate-600 leading-relaxed text-[15px]">
+          Obydwa. Domyślnie faktura VAT 23%. Jeśli korzystasz ze zwolnienia podmiotowego (do 200 000 zł/rok obrotu), wystawiamy rachunek. Płatność: BLIK, karta, przelew, Apple/Google Pay przez Stripe.
+        </div></div>
+      </details>
+
+      <details class="group py-5">
+        <summary class="flex items-center justify-between gap-4 text-slate-900 font-medium text-[17px]">
+          Jak mogę zrezygnować?
+          <span class="faq-icon text-brand-600 text-xl shrink-0">+</span>
+        </summary>
+        <div class="faq-body"><div class="pt-4 text-slate-600 leading-relaxed text-[15px]">
+          Jednym kliknięciem w panelu — bez maili, bez rozmów. Po anulowaniu plan działa do końca okresu rozliczeniowego. Wszystkie Twoje umowy możesz wyeksportować w ZIP-ie przed kasacją konta.
+        </div></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FINAL CTA ========== -->
+<section class="relative py-24 lg:py-32 overflow-hidden final-cta-bg">
+  <svg class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" viewBox="0 0 1200 600" fill="none" aria-hidden="true">
+    <path d="M0,520 C300,420 600,560 1200,360" stroke="#2563eb" stroke-opacity="0.18" stroke-width="1" fill="none"/>
+    <path d="M0,440 C400,300 800,540 1200,260" stroke="#2563eb" stroke-opacity="0.10" stroke-width="1" fill="none"/>
+  </svg>
+
+  <div class="relative max-w-4xl mx-auto px-6 text-center">
+    <h2 class="text-[28px] lg:text-[40px] font-bold tracking-tight text-slate-900 leading-[1.15] hero-h1">
+      Twoja następna umowa nie musi być<br>
+      <span class="brand-italic">kolejnym wordowym potworem.</span>
+    </h2>
+    <p class="mt-7 text-lg text-slate-600 max-w-2xl mx-auto">
+      Wrzuć istniejącą umowę. W 30 sekund zobaczysz, co warto poprawić — bez logowania, bez karty. Wyślesz ją klientowi, który może nanieść poprawki lub od razu podpisać.
+    </p>
+    <div class="mt-10 flex flex-col sm:flex-row gap-3 justify-center">
+      <a href="analyze.html" class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-medium px-7 py-3.5 rounded-md transition shadow-sm">
+        Przeanalizuj swoją umowę
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a href="register.html" class="inline-flex items-center justify-center gap-2 border border-slate-300 hover:border-slate-400 hover:bg-white text-slate-900 px-7 py-3.5 rounded-md transition">
+        Załóż konto za darmo
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer class="bg-white">
+  <!-- trust strip -->
+  <div class="border-b border-slate-200 bg-slate-50/50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12px] text-slate-500">
+      <span class="inline-flex items-center gap-2"><span class="gold-dot">●</span>Faktura VAT / rachunek</span>
+      <span class="inline-flex items-center gap-2"><span class="gold-dot">●</span>Zgodność z AI Act (art. 50)</span>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-6 py-14 grid md:grid-cols-2 lg:grid-cols-4 gap-10">
+    <div>
+      <a href="#" class="flex items-center gap-2.5 text-slate-900 font-semibold tracking-tight">
+        <span class="inline-flex items-center justify-center h-7 w-7 rounded-md bg-brand-600 text-white text-[13px] font-bold shadow-sm">L</span>
+        LegalDraft <span class="text-brand-600">AI</span>
+      </a>
+      <p class="mt-4 text-sm text-slate-600 leading-relaxed">
+        Generator i analizator umów dla polskich freelancerów i MSP.
+      </p>
+    </div>
+
+    <div>
+      <h4 class="text-xs uppercase tracking-[0.2em] text-slate-500 mb-4 font-medium">Produkt</h4>
+      <ul class="space-y-2.5 text-sm text-slate-700">
+        <li><a href="pricing.html" class="hover:text-brand-600 transition">Cennik</a></li>
+        <li><a href="#use-cases" class="hover:text-brand-600 transition">Zastosowania</a></li>
+        <li><a href="generate.html" class="hover:text-brand-600 transition">Generator</a></li>
+        <li><a href="analyze.html" class="hover:text-brand-600 transition">Analizator</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="text-xs uppercase tracking-[0.2em] text-slate-500 mb-4 font-medium">Firma</h4>
+      <ul class="space-y-2.5 text-sm text-slate-700">
+        <li><a href="blog.html" class="hover:text-brand-600 transition">Blog</a></li>
+        <li><a href="mailto:hello@legaldraft.ai" class="hover:text-brand-600 transition">Kontakt</a></li>
+        <li><a href="status.html" class="hover:text-brand-600 transition">Status systemu</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="text-xs uppercase tracking-[0.2em] text-slate-500 mb-4 font-medium">Prawo</h4>
+      <ul class="space-y-2.5 text-sm text-slate-700">
+        <li><a href="regulamin.html" class="hover:text-brand-600 transition">Regulamin</a></li>
+        <li><a href="polityka-prywatnosci.html" class="hover:text-brand-600 transition">Polityka prywatności</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-slate-200">
+    <div class="max-w-7xl mx-auto px-6 py-7 text-[12px] text-slate-500 leading-relaxed space-y-3">
+      <p>© 2026 LegalDraft AI <span class="mx-1.5 text-slate-300">·</span> [Nazwa twojej firmy] <span class="mx-1.5 text-slate-300">·</span> Wszelkie prawa zastrzeżone.</p>
+      <p class="max-w-4xl">
+        LegalDraft AI nie świadczy pomocy prawnej w rozumieniu ustawy o adwokaturze ani ustawy o radcach prawnych. Treści generowane przez sztuczną inteligencję (Anthropic Claude) zgodnie z art. 50 AI Act. Wynik AI nie zastępuje konsultacji z prawnikiem — w skomplikowanych sprawach skontaktuj się z radcą prawnym lub adwokatem.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // FAQ accordion: only one open at a time
+  document.addEventListener('DOMContentLoaded', () => {
+    const list = document.getElementById('faq-list');
+    if (list) {
+      list.querySelectorAll('details').forEach(d => {
+        d.addEventListener('toggle', () => {
+          if (d.open) {
+            list.querySelectorAll('details').forEach(o => { if (o !== d) o.open = false; });
+          }
+        });
+      });
+    }
+
+    // Hero phrase rotator — fade + circle loader
+    (function() {
+      const phrase = document.getElementById('hero-phrase');
+      const fill   = document.getElementById('hero-loader-fill');
+      if (!phrase || !fill) return;
+      const words = ['tworzenia umów', 'sprawdzania umów', 'zarządzania umowami'];
+      const DUR   = 2000; // ms per word
+      const FADE  = 400;
+      let wi = 0;
+
+      function startLoader() {
+        fill.classList.remove('running');
+        fill.style.strokeDashoffset = '56.55';
+        fill.style.animation = 'none';
+        void fill.getBoundingClientRect(); // force reflow
+        fill.style.animation = '';
+        fill.style.setProperty('--loader-dur', DUR + 'ms');
+        fill.classList.add('running');
+      }
+
+      function cycle() {
+        // fade out
+        phrase.style.opacity = '0';
+        setTimeout(() => {
+          wi = (wi + 1) % words.length;
+          phrase.textContent = words[wi];
+          phrase.style.opacity = '1';
+          startLoader();
+        }, FADE);
+      }
+
+      // init
+      phrase.style.opacity = '1';
+      startLoader();
+      setInterval(cycle, DUR + FADE);
+    })();
+
+    // Findings carousel
+    const carousel = document.getElementById('findings-carousel');
+    const dotsContainer = document.getElementById('findings-dots');
+    if (carousel && dotsContainer) {
+      const slides = carousel.querySelectorAll('.finding-slide');
+      const dots = dotsContainer.querySelectorAll('button');
+      let current = 0;
+
+      function goTo(idx) {
+        slides[current].classList.remove('active');
+        dots[current].classList.remove('bg-brand-600', 'w-4');
+        dots[current].classList.add('bg-slate-300', 'w-1.5');
+        current = idx;
+        slides[current].classList.add('active');
+        dots[current].classList.add('bg-brand-600', 'w-4');
+        dots[current].classList.remove('bg-slate-300', 'w-1.5');
+      }
+
+      dots.forEach((dot, i) => dot.addEventListener('click', () => { goTo(i); resetTimer(); }));
+
+      let timer = setInterval(() => goTo((current + 1) % slides.length), 2500);
+      function resetTimer() { clearInterval(timer); timer = setInterval(() => goTo((current + 1) % slides.length), 2500); }
+    }
+
+    // Dropzone interactions
+    const dz = document.getElementById('dropzone');
+    if (dz) {
+      ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => {
+        e.preventDefault(); e.stopPropagation();
+        dz.classList.add('dropzone-active');
+      }));
+      ['dragleave', 'dragend'].forEach(ev => dz.addEventListener(ev, e => {
+        e.preventDefault(); e.stopPropagation();
+        dz.classList.remove('dropzone-active');
+      }));
+      dz.addEventListener('drop', e => {
+        e.preventDefault(); e.stopPropagation();
+        dz.classList.remove('dropzone-active');
+        window.location.href = 'analyze.html';
+      });
+      dz.addEventListener('click', () => { window.location.href = 'analyze.html'; });
+    }
+  });
+</script>
+</body>
+</html>
